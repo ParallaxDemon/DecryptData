@@ -1,0 +1,7 @@
+-repackageclasses 'ddx'
+-obfuscationdictionary obfuscation-dictionary.txt
+-classobfuscationdictionary obfuscation-dictionary.txt
+-packageobfuscationdictionary obfuscation-dictionary.txt
+-optimizationpasses 7
+-allowaccessmodification
+-keep class com.parallax.decrypt.x8r.A1 { *; }
