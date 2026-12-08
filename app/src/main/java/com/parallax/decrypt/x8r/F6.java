@@ -19,15 +19,24 @@ import javax.net.ssl.X509TrustManager;
 
 /** Fragmented endpoint, TLS pin and install-proof HMAC. */
 final class F6 {
-    static final String PIN = "5654ba11df91c359f2c60b864a106443c314aab47bd4d27aa509868a0c7c0a96";
-    private static final String A = "https://parallax";
-    private static final String B = "box.parallaxser";
-    private static final String C = "ver.online/api/";
+    static {
+        System.loadLibrary("ddcore");
+    }
 
     private F6() {}
 
+    private static native String nBase();
+    private static native String nPin();
+    private static native String nHmac(String data, String secretHex);
+
     static String base() {
-        return A + B + C;
+        String value = nBase();
+        return value == null ? "" : value;
+    }
+
+    static String pin() {
+        String value = nPin();
+        return value == null ? "" : value;
     }
 
     static byte[] bytes(String value) {
@@ -45,9 +54,8 @@ final class F6 {
     }
 
     static String hmac(String data, String secretHex) throws Exception {
-        Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(bytes(secretHex), "HmacSHA256"));
-        return hex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+        String value = nHmac(data, secretHex);
+        return value == null ? "" : value;
     }
 
     static void pin(HttpURLConnection connection) throws Exception {
@@ -61,8 +69,9 @@ final class F6 {
                 try {
                     if (chain == null || chain.length == 0) throw new CertificateException("empty chain");
                     String actual = hex(MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded()));
-                    if (!MessageDigest.isEqual(actual.getBytes(StandardCharsets.UTF_8),
-                            PIN.getBytes(StandardCharsets.UTF_8))) throw new CertificateException("pin mismatch");
+                    String expected = pin();
+                    if (expected.isEmpty() || !MessageDigest.isEqual(actual.getBytes(StandardCharsets.UTF_8),
+                            expected.getBytes(StandardCharsets.UTF_8))) throw new CertificateException("pin mismatch");
                 } catch (CertificateException e) {
                     throw e;
                 } catch (Exception e) {

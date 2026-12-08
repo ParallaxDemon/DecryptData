@@ -5,3 +5,4 @@
 -optimizationpasses 7
 -allowaccessmodification
 -keep class com.parallax.decrypt.x8r.A1 { *; }
+-keep class com.parallax.decrypt.x8r.F6 { *; }

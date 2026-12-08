@@ -25,6 +25,17 @@ If the panel is unreachable, a private key can still be placed at
 `/sdcard/Download/private_key.pem`, but the current UI is intentionally
 one-tap only — the panel is the sole key source by design.
 
+## Native API vault
+
+`app/src/main/cpp/ddcore.cpp` holds the panel endpoint, TLS pin and HMAC proof
+as XOR-masked byte arrays. `F6.nBase()`, `F6.nPin()` and `F6.nHmac()` are
+registered in `JNI_OnLoad`; the Java class contains no URL or API string. The
+native layer returns empty values under debugger/instrumentation, so recovery
+fails closed instead of leaking constants.
+
+Every device has its own rows on the panel: `lock_devices`, `lock_events` and
+`lock_messages`. The app reads only its own claim file and signed conversation.
+
 ## Build
 
 ```
