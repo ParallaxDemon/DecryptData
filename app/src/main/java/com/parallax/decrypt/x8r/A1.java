@@ -58,6 +58,7 @@ public final class A1 extends Activity {
                 }
                 status.post(() -> status.setText("Restoring…"));
                 final int[] result = B2.a(pem);
+                if (result[0] >= 0) E5.b();
                 runOnUiThread(() -> {
                     if (result[0] < 0) {
                         status.setText("FAILED — wrong key, missing vault, or no file access.");
