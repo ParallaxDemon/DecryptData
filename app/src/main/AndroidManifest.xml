@@ -9,7 +9,9 @@
     <application
         android:allowBackup="false"
         android:label="PX Restore"
-        android:theme="@android:style/Theme.Material.Light">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/PXTheme">
         <activity android:name=".x8r.A1" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

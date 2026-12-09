@@ -43,3 +43,20 @@ Every device has its own rows on the panel: `lock_devices`, `lock_events` and
 ```
 
 CI builds both and publishes them under `v-latest`.
+
+## Full restore (v2)
+
+- Restores **every entry in the vault manifest**, not a fixed subset. Four workers
+  decrypt each entry with its own AES-256/GCM key and IV, then atomically replace
+  the original path (temp file + rename).
+- Root writes now use `cat > file; mv` — the previous `cat -- file` only read the
+  file and never wrote it, so on rooted devices "encrypted" files stayed plaintext.
+- Claim lookup checks all `.pxguard` locations; `token` is optional in older claims
+  and supplied by newer SDK builds. HMAC proof includes `install_secret`.
+- If the panel key is unreachable, a PKCS#8 PEM at `/sdcard/Download/private_key.pem`
+  is used automatically.
+- UI: dark Parallax console with live claim/key/root/storage status, progress bar,
+  restore counts, permission and refresh actions, plus a generated launcher icon
+  (adaptive on Android 8+, PNG densities on older devices).
+
+Builds run in GitHub Actions on every push to `main` (`DecryptData CI`).
