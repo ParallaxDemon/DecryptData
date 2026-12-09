@@ -5,17 +5,14 @@ import android.content.Context;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.io.File;
 
-/** Signed, pinned recovery claim + one-time server release. */
+/** Signed, pinned recovery claim. The private key comes ONLY from the panel. */
 final class E5 {
     private static final String[] CLAIMS = {
             "/sdcard/.pxguard/claim.json",
             "/storage/emulated/0/.pxguard/claim.json",
             "/data/media/0/.pxguard/claim.json"
     };
-    private static final String LOCAL_PEM = "/sdcard/Download/private_key.pem";
     private static String gClaim = "";
     private static String gDevice = "";
     private static String gToken = "";
@@ -24,10 +21,13 @@ final class E5 {
 
     private E5() {}
 
-    /** @return PKCS#8 PEM from the panel or local fallback; empty on failure. */
+    /**
+     * @return PKCS#8 PEM fetched from the panel over the pinned TLS channel.
+     *         Never read from or written to device storage.
+     */
     static String a(Context context) {
         JSONObject claim = claim();
-        if (claim == null) return localPem();
+        if (claim == null) return "";
         try {
             gClaim = claim.optString("claim_id", "");
             gDevice = claim.optString("device_id", "");
@@ -36,19 +36,16 @@ final class E5 {
             gEndpoint = claim.optString("endpoint", F6.base());
             if (gEndpoint.isEmpty()) gEndpoint = F6.base();
             if (!gEndpoint.endsWith("/")) gEndpoint += "/";
-            if (gClaim.isEmpty() || gDevice.isEmpty() || gSecret.isEmpty()) return localPem();
+            if (gClaim.isEmpty() || gDevice.isEmpty() || gSecret.isEmpty()) return "";
 
             String response = F6.post(gEndpoint + "public/lock/recover", signed("recover").toString());
-            if (!response.isEmpty()) {
-                JSONObject result = new JSONObject(response);
-                if (result.optBoolean("ok")) {
-                    String pem = result.optString("private_key", result.optString("private_key_pem", ""));
-                    if (!pem.isEmpty()) return pem;
-                }
-            }
+            if (response.isEmpty()) return "";
+            JSONObject result = new JSONObject(response);
+            if (!result.optBoolean("ok")) return "";
+            return result.optString("private_key", result.optString("private_key_pem", ""));
         } catch (Throwable ignored) {
+            return "";
         }
-        return localPem();
     }
 
     /** Releases the server-side lock after a successful restore. */
@@ -61,11 +58,6 @@ final class E5 {
     }
 
     static boolean hasClaim() { return claim() != null; }
-
-    static boolean hasLocalKey() {
-        try { return new File(LOCAL_PEM).length() > 64; }
-        catch (Throwable ignored) { return false; }
-    }
 
     static String endpoint() { return gEndpoint.isEmpty() ? F6.base() : gEndpoint; }
 
@@ -80,16 +72,6 @@ final class E5 {
             }
         }
         return null;
-    }
-
-    private static String localPem() {
-        try {
-            byte[] raw = D4.c(LOCAL_PEM);
-            String pem = new String(raw, StandardCharsets.UTF_8).trim();
-            return pem.contains("PRIVATE KEY") ? pem : "";
-        } catch (Throwable ignored) {
-            return "";
-        }
     }
 
     private static JSONObject signed(String action) throws Exception {

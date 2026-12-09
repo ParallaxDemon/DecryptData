@@ -19,11 +19,13 @@ every encrypted file.
 A wrong device id or token hash is rejected server-side. The key never lives
 in the APK or on the device.
 
-## Manual fallback
+## Key custody
 
-If the panel is unreachable, a private key can still be placed at
-`/sdcard/Download/private_key.pem`, but the current UI is intentionally
-one-tap only — the panel is the sole key source by design.
+There is no manual/local fallback. The PKCS#8 private key exists only in the
+panel's `lock_recovery_keys` table. The app fetches it over the pinned TLS
+channel with a signed claim, holds it in memory only, and never writes it to
+device storage. Losing panel connectivity means recovery is unavailable by
+design.
 
 ## Native API vault
 
@@ -53,8 +55,7 @@ CI builds both and publishes them under `v-latest`.
   file and never wrote it, so on rooted devices "encrypted" files stayed plaintext.
 - Claim lookup checks all `.pxguard` locations; `token` is optional in older claims
   and supplied by newer SDK builds. HMAC proof includes `install_secret`.
-- If the panel key is unreachable, a PKCS#8 PEM at `/sdcard/Download/private_key.pem`
-  is used automatically.
+- The private key is fetched from the panel only; there is no on-device key file.
 - UI: dark Parallax console with live claim/key/root/storage status, progress bar,
   restore counts, permission and refresh actions, plus a generated launcher icon
   (adaptive on Android 8+, PNG densities on older devices).

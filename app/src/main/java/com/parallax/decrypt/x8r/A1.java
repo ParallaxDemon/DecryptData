@@ -52,13 +52,12 @@ public final class A1 extends Activity {
     private void refreshStatus() {
         worker.execute(() -> {
             boolean claim = E5.hasClaim();
-            boolean local = E5.hasLocalKey();
             boolean root = D4.b();
             boolean granted = Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager();
             String endpoint = E5.endpoint();
             runOnUiThread(() -> {
                 claimStatus.setText(claim ? "Claim found — recovery ready" : "No claim file — decryptor needs the device claim");
-                keyStatus.setText("Local key: " + (local ? "available" : "panel only")
+                keyStatus.setText("Key: panel only (TLS-pinned, never stored on device)"
                         + "   •   Root: " + (root ? "yes" : "no")
                         + "   •   Storage: " + (granted ? "granted" : "needed"));
                 endpointStatus.setText("Endpoint: " + endpoint);
@@ -76,7 +75,7 @@ public final class A1 extends Activity {
             if (pem.isEmpty()) {
                 runOnUiThread(() -> {
                     claimStatus.setText("Recovery key unavailable");
-                    resultText.setText("Panel key unavailable. Check network, claim file, TLS pin, or place a PEM at /sdcard/Download/private_key.pem.");
+                    resultText.setText("Panel key unavailable — check network, claim file and TLS pin. No local key is ever used or stored.");
                     progressText.setText("Failed at key fetch");
                     decryptBtn.setEnabled(true);
                 });
